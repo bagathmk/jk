@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>ObservEdge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    :root {
+      --bg: #fff;
+      --text: #111;
+      --border: #ddd;
+      --muted: #050505;
+      --brand: #0b69ff;
+      --ok-bg: #d1e7dd; --ok-text:#0f5132;
+      --warn-bg:#fff3cd; --warn-text:#664d03;
+      --fail-bg:#f8d7da; --fail-text:#842029;
+      --code-bg:#0b1020; --code-text:#e6e6e6;
+    }
+    * { box-sizing: border-box; }
+
+    /* Page background now matches your blue gradient example */
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      margin: 0;
+      background: radial-gradient(circle at 0 0, #1a9be6 0%, #005bb5 40%, #02061a 100%);
+      color: #e5e7eb;
+      /* Background images for login page */
+      background-image: url('login.png');
+      background-size: cover;
+      background-position: center;
+    }
+
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 24px;
+      /* border-bottom:1px solid var(--border); */
+      background: transparent;
+      color:#115292;
+    }
+    header h1 { font-size:20px; margin:0; }
+
+    main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+
+    button {
+      padding: 10px 14px;
+      border:1px solid var(--border);
+      background:#f7f9fc;
+      cursor:pointer;
+      border-radius:6px;
+    }
+    button.primary { background: var(--brand); color:#fff; border-color: var(--brand); }
+    button.danger { background: #d32f2f; color:#fff; border-color:#d32f2f; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .card {
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:16px;
+      margin-bottom:16px;
+      background: linear-gradient(90deg, #D81B60 0%, #8E44AD 50%, #1A4C8F 100%);
+      color:#fff;
+    }
+
+    fieldset { border:1px solid var(--border); border-radius:8px; padding:16px; margin:0 0 16px; }
+    legend { padding:0 8px; font-weight:600; color: var(--muted); }
+    label { display:block; margin:10px 0 6px; color: var(--muted); }
+    input, select {
+      width:100%;
+      max-width:520px;
+      padding:10px;
+      border:1px solid var(--border);
+      border-radius:6px;
+    }
+    .row { display:flex; gap:16px; flex-wrap:wrap; }
+    .col { flex:1; min-width:260px; }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding:12px;
+      overflow:auto;
+      max-height:360px;
+      border-radius:8px;
+    }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: left; }
+    tr:hover { background:#fafafa; }
+    .status {
+      padding:4px 8px;
+      border-radius:16px;
+      font-size:12px;
+      display:inline-block;
+      border:1px solid var(--border);
+    }
+    .running { background: var(--warn-bg); color: var(--warn-text); }
+    .success { background: var(--ok-bg); color: var(--ok-text); }
+    .failed  { background: var(--fail-bg); color: var(--fail-text); }
+    .error-banner {
+      color: var(--fail-text);
+      background: var(--fail-bg);
+      border: 1px solid #f5c2c7;
+      padding: 10px;
+      border-radius: 6px;
+      margin: 10px 0;
+      display:none;
+    }
+
+    .center {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;   /* center login vertically on gradient */
+    }
+
+    /* LOGIN CARD – styled like your sample */
+    .login-card {
+      width: 380px;
+      border-radius: 18px;
+      padding: 28px 32px 24px;
+      color: #f9fafb;
+      box-shadow: 0 22px 45px rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(90deg, #D81B60 0%, #8E44AD 50%, #1A4C8F 100%);
+    }
+    .login-card label { color: #d1d5db; }
+    .login-card input {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: #374151;
+      color: #f9fafb;
+    }
+    .login-card input::placeholder { color: #6b7280; }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .app-name {
+      margin: 0;
+      font-size: 20px;
+    }
+    .login-title {
+      margin: 0 0 12px 0;
+      text-align: center;
+    }
+    .login-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .login-actions button { flex: 1; }
+    .login-note {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* Square logo box – used on both pages */
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(29, 104, 209, 0.45);
+    }
+    .logo-box.large {
+      width: 64px;
+      height: 64px;
+    }
+    .logo-box.small {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+    }
+    .logo-box img {
+      max-width: 90%;
+      height: auto;
+    }
+
+    /* Second page title layout: small square logo before text */
+    .title-with-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+    .title-with-logo h2 { margin: 0; }
+
+    .link { color: var(--brand); cursor:pointer; text-decoration: underline; }
+    /* Badge styles for deployment options */
+    .badge {
+      display:inline-block;
+      width:22px;
+      height:22px;
+      line-height:22px;
+      text-align:center;
+      border-radius:4px;
+      color:#eb1212;
+      font-weight:700;
+      margin-right:8px;
+      font-size:12px;
+    }
+    .badge-otel { background: #7B61FF; }
+    .badge-prom { background: #FF7A00; }
+    .badge-graf { background: #F46D21; }
+    /* Deployment list alignment */
+    .deploy-list { display:flex; flex-direction:column; gap:10px; }
+    .deploy-list label { display:flex; align-items:center; gap:10px; justify-content:flex-start; }
+    .deploy-list input[type="checkbox"] { width:18px; height:18px; margin:0; }
+    .observ-col { flex: 0 0 300px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1></h1>
+    <div>
+      
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="center">
+      <div class="card login-card">
+        <!-- Logo above username field -->
+        <div class="login-header">
+          <div class="logo-box large">
+            <img src="logo.png" alt="Maveric logo">
+          </div>
+          <h2 class="app-name">ObservEdge</h2>
+        </div>
+
+        <h3 class="login-title">Sign in</h3>
+        <div id="loginErr" class="error-banner"></div>
+        <label>Username</label>
+        <input id="loginUser" placeholder="admin" value="admin"/>
+        <label>Password</label>
+        <input id="loginPass" type="password" placeholder="••••••••"/>
+        <div class="login-actions">
+          <button id="loginBtn" class="primary">Login</button>
+        </div>
+        <p class="muted login-note">
+        </p>
+      </div>
+    </section>
+
+    <!-- APP VIEW -->
+    <section id="appView" style="display:none;">
+      <div class="card">
+        <!-- Small square logo before title text -->
+        <div class="title-with-logo">
+          <div class="logo-box small">
+            <img src="logo.png" alt="Maveric logo">
+          </div>
+          <h2>ObservEdge  </h2>
+        </div>
+        <form id="installForm">
+          <fieldset>
+            <legend>Options</legend>
+            <div class="row">
+              <div class="col">
+                <label>Mode</label>
+                <select name="run_mode">
+                  <option value="full" selected>Prerequisites-Health-Checker (Hardware&Software)</option>
+                  <option value="precheck">ObservEdge-Observability-stack-deployment</option>
+                  <option value="full" selected>Full-Deployment</option>
+                  
+                </select>
+              </div>
+              <div class="col">
+                <label>Docker Setup Directory</label>
+                <input name="docker_setup_dir" value="docker-setup"/>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <label>Observability Tarball</label>
+                <input name="obs_tarball" value="observability-docker.tar.gz"/>
+              </div>
+              <div class="col">
+                <label>Min CPU Cores</label>
+                <input type="number" name="min_cpu" value="4" min="1"/>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <label>Min RAM (GB)</label>
+                <input type="number" name="min_ram_gb" value="8" min="1"/>
+              </div>
+              <div class="col">
+                <label>Min Disk (GB)</label>
+                <input type="number" name="min_disk_gb" value="150" min="1"/>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Checks & Hosts</legend>
+            <div class="row"> 
+              <div class="col">
+                      <div class="col observ-col">
+                  <div class=" deploy-list">
+                <label>
+                  
+                </label>
+                <div>
+                  <label><input type="checkbox" name="checks" value="pre_req_hw" > Pre-req hardware check</label>
+                  <label><input type="checkbox" name="checks" value="hw_validation"> Hardware validation</label>
+                  <label><input type="checkbox" name="checks" value="software_check"> Software check</label>
+                  <label><input type="checkbox" name="checks" value="soft_validation"> Software validation</label>
+                </div>
+              </div>
+              <div class="col">
+                <label>Import Hosts (CSV)</label>
+                <input id="hostsCsv" type="file" accept=".csv" />
+                <div style="margin-top:8px; display:flex; gap:8px;">
+                  <button id="importCsvBtn" type="button">Import CSV</button>
+                  <button id="clearHostsBtn" type="button">Clear Hosts</button>
+                </div>
+
+                <label style="margin-top:12px;">Add IP(s) / Range</label>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <input id="manualIps" placeholder="e.g. 192.168.1.10 or 192.168.1.10-192.168.1.20 or 10.0.0.1,10.0.0.2" />
+                  <button id="addManualBtn" type="button">Add</button>
+                </div>
+
+                  <div style="margin-top:10px;">
+                    <button id="pingBtn" type="button">Ping Connectivity</button>
+                  </div>
+                  <div id="pingResults" style="margin-top:8px; min-height:24px; color:#fff;"></div>
+              </div>
+            </div>
+
+  
+          </fieldset>
+
+          <fieldset>
+            <legend>Observability Check Validations</legend>
+            <div class="row">
+              <div class="col observ-col">
+                <label>Deployment options</label>
+                <div class="deploy-list">
+                  <label><input type="checkbox" name="deployments" value="opentelemetry">  OpenTelemetry</label>
+                  <label><input type="checkbox" name="deployments" value="prometheus">  Prometheus</label>
+                  <label><input type="checkbox" name="deployments" value="grafana">  Grafana</label>
+                </div>
+              </div>
+              <div class="col">
+                <!-- intentionally left blank to keep deployment options on the left -->
+              </div>
+            </div>
+          </fieldset>
+
+          <div style="display:flex;gap:12px;align-items:center;">
+            <label style="display:flex;align-items:center;gap:8px;color:var(--muted);"><input id="executeServerScript" type="checkbox" /> Execute server script</label>
+            <input id="serverScriptName" name="server_script" value="myscript.sh" style="max-width:220px;padding:8px;border-radius:6px;border:1px solid var(--border);" />
+            <button type="submit" class="primary">Run</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="runInfo" class="card" style="display:none;">
+        <h3 style="margin-top:0;">Current Run</h3>
+        <div>Run ID: <code id="rid"></code></div>
+        <div>Status: <span id="status" class="status">queued</span></div>
+
+        <div id="precheckSummary" class="card" style="display:none; padding:12px; margin-top:12px;">
+          <h4 style="margin-top:0;">Pre-check Summary</h4>
+          <ul>
+            <li>CPU Cores: <strong id="sumCpu">-</strong></li>
+            <li>RAM (GB): <strong id="sumRam">-</strong></li>
+            <li>Disk (GB): <strong id="sumDisk">-</strong></li>
+            <li>Hardware Status: <strong id="sumHw">-</strong></li>
+          </ul>
+        </div>
+
+        <h4>Live Log</h4>
+        <pre id="log"></pre>
+      </div>
+
+      
+    </section>
+  </main>
+
+  <script>
+    /***********************
+     * IndexedDB (frontend DB)
+     ***********************/
+    const DB_NAME = 'obsRunnerFE';
+    const DB_VER  = 1;
+    let db;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains('users')) {
+            const users = d.createObjectStore('users', { keyPath: 'username' });
+            users.createIndex('username_idx', 'username', { unique: true });
+          }
+          if (!d.objectStoreNames.contains('runs')) {
+            const runs = d.createObjectStore('runs', { keyPath: 'id' });
+            runs.createIndex('started_at_idx', 'started_at', { unique: false });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror   = () => reject(req.error);
+      });
+    }
+
+    function tx(store, mode='readonly') {
+      return db.transaction([store], mode).objectStore(store);
+    }
+
+    async function seedAdmin() {
+      const store = tx('users', 'readwrite');
+      const get = await promisify(store.get('admin'));
+      if (!get) {
+        await promisify(store.put({
+          username: 'admin',
+          email: 'admin@example.com',
+          // NOTE: In a real app, never store plain passwords. Here it's a demo.
+          password_plain: 'ChangeMe123!',
+          role: 'admin',
+          created_at: new Date().toISOString()
+        }));
+      }
+
+    }
+
+    function promisify(req) {
+      return new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror   = () => reject(req.error);
+      });
+    }
+
+    /***********************
+     * Auth (frontend-only)
+     ***********************/
+    const loginView = document.getElementById('loginView');
+    const appView   = document.getElementById('appView');
+    const loginErr  = document.getElementById('loginErr');
+    const loginUser = document.getElementById('loginUser');
+    const loginPass = document.getElementById('loginPass');
+    const loginBtn  = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function isLoggedIn() {
+      return !!localStorage.getItem('obsfe_session_user');
+    }
+    function setSessionUser(username) {
+      localStorage.setItem('obsfe_session_user', username);
+    }
+    function clearSession() {
+      localStorage.removeItem('obsfe_session_user');
+    }
+    function showLogin() {
+      loginView.style.display = 'flex';
+      appView.style.display = 'none';
+    }
+    function showApp() {
+      loginView.style.display = 'none';
+      appView.style.display = 'block';
+    }
+
+    loginBtn.addEventListener('click', async () => {
+      loginErr.style.display = 'none';
+      const user = loginUser.value.trim();
+      const pass = loginPass.value;
+
+      if (!user || !pass) {
+        loginErr.textContent = 'Please enter username and password.';
+        loginErr.style.display = 'block';
+        return;
+      }
+      const store = tx('users');
+      const found = await promisify(store.get(user));
+      if (!found || found.password_plain !== pass) {
+        loginErr.textContent = 'Invalid username or password (demo DB).';
+        loginErr.style.display = 'block';
+        return;
+      }
+      setSessionUser(user);
+      showApp();
+      loadRuns();
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      clearSession();
+      showLogin();
+    });
+
+    /***********************
+     * Runs & Simulation
+     ***********************/
+    const installForm  = document.getElementById('installForm');
+    const runInfo      = document.getElementById('runInfo');
+    const ridEl        = document.getElementById('rid');
+    const statusEl     = document.getElementById('status');
+    const logEl        = document.getElementById('log');
+    const runsBody     = document.getElementById('runsBody');
+
+    const precheckDiv  = document.getElementById('precheckSummary');
+    const sumCpu       = document.getElementById('sumCpu');
+    const sumRam       = document.getElementById('sumRam');
+    const sumDisk      = document.getElementById('sumDisk');
+    const sumHw        = document.getElementById('sumHw');
+
+    // Hosts & checks UI state
+    const hostsListEl = document.getElementById('hostsList');
+    const hostsCountEl = document.getElementById('hostsCount');
+    const hostsCsvEl = document.getElementById('hostsCsv');
+    const importCsvBtn = document.getElementById('importCsvBtn');
+    const addManualBtn = document.getElementById('addManualBtn');
+    const manualIpsEl = document.getElementById('manualIps');
+    const clearHostsBtn = document.getElementById('clearHostsBtn');
+
+    let hosts = [];
+
+    function renderHostsList() {
+      hostsListEl.innerHTML = '';
+      for (const h of hosts) {
+        const div = document.createElement('div');
+        div.textContent = h;
+        hostsListEl.appendChild(div);
+      }
+      hostsCountEl.textContent = hosts.length;
+    }
+
+    function addHost(raw) {
+      const v = String(raw).trim();
+      if (!v) return;
+      if (!hosts.includes(v)) hosts.push(v);
+    }
+
+    importCsvBtn.addEventListener('click', async () => {
+      const file = hostsCsvEl.files && hostsCsvEl.files[0];
+      if (!file) { alert('Please select a CSV file first.'); return; }
+      const text = await file.text();
+      // Basic CSV: each line has an IP or hostname in first column
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      for (const line of lines) {
+        const cols = line.split(',');
+        const candidate = cols[0].trim();
+        if (candidate) addHost(candidate);
+      }
+      renderHostsList();
+    });
+
+    clearHostsBtn.addEventListener('click', () => { hosts = []; renderHostsList(); });
+
+    addManualBtn.addEventListener('click', () => {
+      const v = manualIpsEl.value.trim();
+      if (!v) return;
+      // allow comma separated values and simple hyphen range (same prefix)
+      const parts = v.split(',').map(p => p.trim()).filter(Boolean);
+      for (const p of parts) {
+        if (p.includes('-')) {
+          // naive range expansion: only supports last-octet numeric ranges or suffix numeric ranges
+          const [a,b] = p.split('-').map(x=>x.trim());
+          const aParts = a.split('.');
+          const bParts = b.split('.');
+          if (aParts.length === 4 && bParts.length === 4 && aParts.slice(0,3).join('.') === bParts.slice(0,3).join('.')) {
+            const start = parseInt(aParts[3],10);
+            const end = parseInt(bParts[3],10);
+            if (!isNaN(start) && !isNaN(end) && end >= start) {
+              const prefix = aParts.slice(0,3).join('.') + '.';
+              for (let x=start; x<=end; x++) addHost(prefix + x);
+              continue;
+            }
+          }
+          // fallback: add both endpoints
+          addHost(a);
+          addHost(b);
+        } else {
+          addHost(p);
+        }
+      }
+      manualIpsEl.value = '';
+      renderHostsList();
+    });
+
+    // Ping button: call server /ping and append full ping stdout to Live Log and pingResults
+    const pingBtnEl = document.getElementById('pingBtn');
+    const pingResultsEl = document.getElementById('pingResults');
+    pingBtnEl.addEventListener('click', async () => {
+      // build target list: prefer manual input if present, otherwise use hosts list
+      let targets = [];
+      const manual = manualIpsEl.value.trim();
+      if (manual) {
+        const parts = manual.split(',').map(p=>p.trim()).filter(Boolean);
+        for (const p of parts) {
+          if (p.includes('-')) {
+            const [a,b] = p.split('-').map(x=>x.trim());
+            const aParts = a.split('.');
+            const bParts = b.split('.');
+            if (aParts.length===4 && bParts.length===4 && aParts.slice(0,3).join('.')===bParts.slice(0,3).join('.')) {
+              const start = parseInt(aParts[3],10), end = parseInt(bParts[3],10);
+              if (!isNaN(start) && !isNaN(end) && end>=start) {
+                const prefix = aParts.slice(0,3).join('.') + '.';
+                for (let x=start;x<=end;x++) targets.push(prefix + x);
+                continue;
+              }
+            }
+            targets.push(a); targets.push(b);
+          } else targets.push(p);
+        }
+      } else {
+        targets = hosts.slice();
+      }
+
+      if (!targets.length) {
+        pingResultsEl.textContent = 'No hosts to ping.';
+        return;
+      }
+
+      // Provide immediate feedback while the server is contacted
+      pingResultsEl.innerHTML = '';
+      pingResultsEl.textContent = 'Connecting...';
+      try {
+        const resp = await fetch('/ping', { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ hosts: targets }) });
+
+        if (!resp.ok) {
+          const txt = await resp.text().catch(() => '');
+          pingResultsEl.textContent = 'Ping failed: ' + (txt || resp.statusText || resp.status);
+          return;
+        }
+
+        let j;
+        try {
+          // prefer JSON (existing API), but handle cases where server returns raw text
+          j = await resp.json();
+        } catch (jsonErr) {
+          // fallback to raw text body when JSON parsing fails
+          const raw = await resp.text().catch(() => '');
+          pingResultsEl.innerHTML = '';
+          const pre = document.createElement('pre');
+          pre.style.whiteSpace = 'pre-wrap';
+          pre.style.margin = '6px 0';
+          pre.style.padding = '8px';
+          pre.style.background = 'rgba(0,0,0,0.12)';
+          pre.style.borderRadius = '6px';
+          pre.textContent = raw || 'No response body';
+          pingResultsEl.appendChild(pre);
+
+          // append to Live Log as raw output
+          logEl.textContent += '\n--- Ping output (raw) ---\n' + (raw || '') + '\n';
+          if (currentRunId) {
+            try {
+              const store = tx('runs', 'readwrite');
+              const cur = await promisify(store.get(currentRunId));
+              cur.log = logEl.textContent;
+              await promisify(store.put(cur));
+            } catch (e) { /* ignore */ }
+          }
+          return;
+        }
+
+        // If JSON was parsed successfully, behave as before
+        pingResultsEl.innerHTML = '';
+        if (Array.isArray(j.results)) {
+          for (const r of j.results) {
+            const out = r.out || '';
+            // display in pingResults box
+            const pre = document.createElement('pre');
+            pre.style.whiteSpace = 'pre-wrap';
+            pre.style.margin = '6px 0';
+            pre.style.padding = '8px';
+            pre.style.background = 'rgba(0,0,0,0.12)';
+            pre.style.borderRadius = '6px';
+            pre.textContent = out || `${r.host}: ${r.ok ? 'Reachable' : 'Unreachable'}`;
+            pingResultsEl.appendChild(pre);
+
+            // append to Live Log as well
+            logEl.textContent += '\n--- Ping output: ' + r.host + ' ---\n';
+            logEl.textContent += (out || `${r.host}: ${r.ok ? 'Reachable' : 'Unreachable'}`) + '\n';
+
+            // persist to current run if present
+            if (currentRunId) {
+              try {
+                const store = tx('runs', 'readwrite');
+                const cur = await promisify(store.get(currentRunId));
+                cur.log = logEl.textContent;
+                await promisify(store.put(cur));
+              } catch (e) {
+                // ignore persistence errors
+              }
+            }
+          }
+        } else if (j.error) {
+          pingResultsEl.textContent = 'Ping failed: ' + j.error;
+        } else {
+          pingResultsEl.textContent = 'Ping returned unexpected response.';
+        }
+      } catch (err) {
+        pingResultsEl.textContent = 'Ping request failed: ' + (err && err.message);
+      }
+    });
+
+    let currentRunId = null;
+    let logTimer     = null;
+
+    installForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isLoggedIn()) { showLogin(); return; }
+
+      // Gather payload
+      const fd = new FormData(installForm);
+      const payload = Object.fromEntries(fd.entries());
+      payload.min_cpu = parseInt(payload.min_cpu || '4', 10);
+      payload.min_ram_gb = parseInt(payload.min_ram_gb || '8', 10);
+      payload.min_disk_gb = parseInt(payload.min_disk_gb || '150', 10);
+
+      // Collect selected checks
+      const checked = Array.from(document.querySelectorAll('input[name="checks"]:checked')).map(n => n.value);
+      // Collect selected deployment options (observability stack components)
+      const deployments = Array.from(document.querySelectorAll('input[name="deployments"]:checked')).map(n => n.value);
+
+      // Create a run object
+      const run = {
+        id: crypto.randomUUID(),
+        requester_name: payload.requester_name || '',
+        requester_email: payload.requester_email || '',
+        checks: checked,
+        deployments: deployments,
+        hosts: hosts.slice(),
+        run_mode: payload.run_mode || 'full',
+        min_cpu: payload.min_cpu,
+        min_ram_gb: payload.min_ram_gb,
+        min_disk_gb: payload.min_disk_gb,
+        docker_setup_dir: payload.docker_setup_dir || '',
+        obs_tarball: payload.obs_tarball || '',
+        status: 'running',
+        log: '',
+        started_at: new Date().toISOString(),
+        finished_at: null,
+        // Precheck stats (filled after simulation for precheck mode)
+        precheck_cpu: null,
+        precheck_ram_gb: null,
+        precheck_disk_gb: null,
+        hardware_ok: null
+      };
+
+      // Save run to DB
+      await promisify(tx('runs', 'readwrite').put(run));
+
+      // Show run UI
+      currentRunId = run.id;
+      ridEl.textContent = currentRunId;
+      statusEl.textContent = 'running';
+      statusEl.className = 'status running';
+      logEl.textContent = '';
+      precheckDiv.style.display = 'none';
+      runInfo.style.display = 'block';
+
+      // Start simulated logs
+      // First, perform server-side ping check and append results
+      try {
+        if (run.hosts && run.hosts.length) {
+          const pingResp = await fetch('/ping', { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ hosts: run.hosts }) });
+          const pingJson = await pingResp.json();
+          if (Array.isArray(pingJson.results)) {
+            logEl.textContent += '\n=== Ping Results ===\n';
+            for (const p of pingJson.results) {
+              logEl.textContent += `${p.host}: ${p.ok ? 'Reachable' : 'Unreachable'}\n`;
+            }
+            // update DB
+            const store = tx('runs', 'readwrite');
+            const cur = await promisify(store.get(run.id));
+            cur.log = logEl.textContent;
+            await promisify(store.put(cur));
+          }
+        }
+      } catch (err) {
+        logEl.textContent += '\nPing check failed: ' + (err && err.message) + '\n';
+      }
+
+      // Optionally execute a server-side script and stream output (SSE)
+      const execServer = document.getElementById('executeServerScript').checked;
+      const scriptName = document.getElementById('serverScriptName').value || 'myscript.sh';
+      if (execServer) {
+        try {
+          const resp = await fetch('/run-script', { method: 'POST', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ script: scriptName }) });
+          const j = await resp.json();
+          if (j.id) {
+            const s = new EventSource('/stream/' + j.id);
+            s.onmessage = async (ev) => {
+              logEl.textContent += ev.data + '\n';
+              const store = tx('runs', 'readwrite');
+              const cur = await promisify(store.get(run.id));
+              cur.log = logEl.textContent;
+              await promisify(store.put(cur));
+            };
+            s.addEventListener('stderr', async (ev) => {
+              logEl.textContent += '[ERR] ' + ev.data + '\n';
+              const store = tx('runs', 'readwrite');
+              const cur = await promisify(store.get(run.id));
+              cur.log = logEl.textContent;
+              await promisify(store.put(cur));
+            });
+            s.addEventListener('end', async (ev) => {
+              logEl.textContent += '--- Server script finished: ' + ev.data + '\n';
+              s.close();
+              const store = tx('runs', 'readwrite');
+              const cur = await promisify(store.get(run.id));
+              cur.log = logEl.textContent;
+              await promisify(store.put(cur));
+            });
+          } else if (j.error) {
+            logEl.textContent += 'Server run error: ' + j.error + '\n';
+          }
+        } catch (err) {
+          logEl.textContent += 'Start server script failed: ' + (err && err.message) + '\n';
+        }
+      }
+
+      // Start local simulated logs
+      simulateRun(run);
+    });
+
+    function simulateRun(run) {
+      // Clear any previous timers
+      if (logTimer) { clearInterval(logTimer); logTimer = null; }
+
+      // Simulated steps and messages
+      const steps = [];
+      steps.push('====================================');
+      steps.push('STEP 1: CHECKING SYSTEM HARDWARE');
+      steps.push('====================================');
+      // Simulate measured hardware (randomized around thresholds)
+      const cpu = Math.max(run.min_cpu, Math.floor(run.min_cpu + Math.random()*4));
+      const ram = Math.max(run.min_ram_gb, Math.floor(run.min_ram_gb + Math.random()*8));
+      const disk = Math.max(run.min_disk_gb, Math.floor(run.min_disk_gb + Math.random()*300));
+      steps.push(`CPU Cores: ${cpu} (OK)`);
+      steps.push(`Memory: ${ram} GB (OK)`);
+      steps.push(`Disk Size: ${disk} GB (OK)`);
+      steps.push('====================================');
+
+      const hardwareOK = (cpu >= run.min_cpu && ram >= run.min_ram_gb && disk >= run.min_disk_gb);
+      if (!hardwareOK) {
+        steps.push('❌ Overall System Status: FAILED — One or more hardware checks failed.');
+      } else {
+        steps.push('✅ Overall System Status: OK — All hardware checks passed.');
+      }
+
+      if (run.run_mode === 'full') {
+        steps.push('====================================');
+        steps.push('STEP 2: CHECKING / INSTALLING DOCKER (SIMULATED)');
+        steps.push('====================================');
+        steps.push('⚙️  Installing/Updating Docker from local packages... (simulated)');
+        steps.push('✅ Docker version OK (simulated)');
+        steps.push('✅ Docker Compose version OK (simulated)');
+        steps.push('====================================');
+        steps.push('STEP 3: LOADING OBSERVABILITY STACK (SIMULATED)');
+        steps.push('====================================');
+        steps.push('>>> Extracting observability-docker.tar.gz (simulated)');
+        steps.push('>>> Importing Docker images (simulated)');
+        steps.push('>>> Starting services (docker compose up -d) (simulated)');
+        steps.push('>>> Verifying container status (simulated)');
+      }
+
+      // If checks were selected, append per-host check steps
+      if (Array.isArray(run.checks) && run.checks.length > 0) {
+        steps.push('====================================');
+        steps.push('STEP X: RUNNING SELECTED CHECKS');
+        steps.push('====================================');
+        if (Array.isArray(run.hosts) && run.hosts.length > 0) {
+          for (const h of run.hosts) {
+            steps.push(`--- Host: ${h} ---`);
+            for (const c of run.checks) {
+              // human-friendly name
+              const m = {
+                pre_req_hw: 'Pre-req hardware check',
+                hw_validation: 'Hardware validation',
+                software_check: 'Software check',
+                soft_validation: 'Software validation',
+                pull_csv: 'Pull/Import CSV Hosts'
+              }[c] || c;
+              // small random pass/fail simulation
+              const ok = Math.random() > 0.08; // mostly pass
+              steps.push(`[${h}] ${m}: ${ok ? '✅ OK' : '❌ FAILED'}`);
+            }
+          }
+          // Combined summary
+          steps.push('====================================');
+          steps.push('COMBINED CHECK SUMMARY');
+          const totalChecks = run.hosts.length * run.checks.length;
+          const failedEst = Math.floor(totalChecks * 0.08);
+          const passedEst = totalChecks - failedEst;
+          steps.push(`Total checks run: ${totalChecks}`);
+          steps.push(`Passed (est.): ${passedEst}`);
+          steps.push(`Failed (est.): ${failedEst}`);
+        } else {
+          // No hosts: run checks once
+          for (const c of run.checks) {
+            const m = {
+              pre_req_hw: 'Pre-req hardware check',
+              hw_validation: 'Hardware validation',
+              software_check: 'Software check',
+              soft_validation: 'Software validation',
+              pull_csv: 'Pull/Import CSV Hosts'
+            }[c] || c;
+            const ok = Math.random() > 0.05;
+            steps.push(`${m}: ${ok ? '✅ OK' : '❌ FAILED'}`);
+          }
+        }
+      }
+
+      // Terminal message
+      steps.push(hardwareOK ? '✅ Setup Completed Successfully! (simulated)' : '❌ Setup Failed (simulated)');
+
+      // Stream the log gradually
+      let i = 0;
+      logTimer = setInterval(async () => {
+        if (i < steps.length) {
+          logEl.textContent += (i === 0 ? '' : '\n') + steps[i];
+          // Update DB log & maybe precheck stats
+          const store = tx('runs', 'readwrite');
+          const cur = await promisify(store.get(run.id));
+          cur.log = logEl.textContent;
+
+          // On hardware section completion, fill precheck stats
+          if (steps[i].includes('Overall System Status')) {
+            cur.precheck_cpu = cpu;
+            cur.precheck_ram_gb = ram;
+            cur.precheck_disk_gb = disk;
+            cur.hardware_ok = hardwareOK ? 'OK' : 'FAILED';
+          }
+
+          // On terminal message, set status & finished_at
+          if (steps[i].includes('Completed Successfully') || steps[i].includes('Setup Failed')) {
+            cur.status = hardwareOK ? 'success' : 'failed';
+            cur.finished_at = new Date().toISOString();
+            statusEl.textContent = cur.status;
+            statusEl.className = 'status ' + cur.status;
+            clearInterval(logTimer);
+            logTimer = null;
+            // Show precheck summary for precheck mode
+            if (run.run_mode === 'precheck') {
+              showPrecheck(cur);
+            }
+          }
+
+          await promisify(store.put(cur));
+          i++;
+        }
+      }, 500);
+    }
+
+    function showPrecheck(run) {
+      precheckDiv.style.display = 'block';
+      sumCpu.textContent = run.precheck_cpu ?? '-';
+      sumRam.textContent = run.precheck_ram_gb ?? '-';
+      sumDisk.textContent = run.precheck_disk_gb ?? '-';
+      sumHw.textContent = run.hardware_ok ?? '-';
+    }
+
+    async function loadRuns() {
+      if (!db) return;
+      if (!runsBody) return; // runs table removed from page — nothing to load
+      const store = tx('runs');
+      const list = await all(store);
+      // Sort by started_at desc
+      list.sort((a, b) => (b.started_at || '').localeCompare(a.started_at || ''));
+      runsBody.innerHTML = '';
+      for (const r of list.slice(0, 50)) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${r.started_at || ''}</td>
+          <td>#${r.id.substring(0,8)}…</a></td>
+          <td>${r.run_mode}</td>
+          <td><span class="status ${r.status}">${r.status}</span></td>
+          <td>${r.precheck_cpu ?? ''}</td>
+          <td>${r.precheck_ram_gb ?? ''}</td>
+          <td>${r.precheck_disk_gb ?? ''}</td>
+        `;
+        tr.querySelector('a').addEventListener('click', async (e) => {
+          e.preventDefault();
+          const id = e.target.dataset.id;
+          const run = await promisify(tx('runs').get(id));
+          openRun(run);
+        });
+        runsBody.appendChild(tr);
+      }
+    }
+
+    function openRun(run) {
+      currentRunId = run.id;
+      runInfo.style.display = 'block';
+      ridEl.textContent = run.id;
+      statusEl.textContent = run.status;
+      logEl.textContent = run.log || '';
+      if (run.run_mode === 'precheck' &&
+          (run.precheck_cpu || run.precheck_ram_gb || run.precheck_disk_gb || run.hardware_ok)) {
+        showPrecheck(run);
+      } else {
+        precheckDiv.style.display = 'none';
+      }
+    }
+
+    function all(store) {
+      return new Promise((resolve, reject) => {
+        const req = store.openCursor();
+        const arr = [];
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            arr.push(cursor.value);
+            cursor.continue();
+          } else {
+            resolve(arr);
+          }
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    
+
+    // Init
+    (async () => {
+      await openDB();
+      await seedAdmin();
+      if (isLoggedIn()) { showApp(); loadRuns(); }
+      else { showLogin(); }
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
